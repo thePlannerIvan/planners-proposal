@@ -18,13 +18,13 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 
 ## 工具（Tools）
 
-`<P>` 为本 Skill 根目录，`<F>` 为 `planners-fact-check` 根目录，`<W>` 为 `planners-md` 根目录，`<D>` 为 `<Project>/.planners/storyline.md`。具体命令行参数统一以各脚本 `--help` 为准。
+`<P>` 为本 Skill 根目录，`<F>` 为 `planners-fact-check` 根目录，`<W>` 为 `planners-note` 根目录，`<D>` 为 `<Project>/.planners/storyline.md`。具体命令行参数统一以各脚本 `--help` 为准。
 
 | 工具 | 用途与输入 | 调用时机（Seam） | 结果消费 |
 |---|---|---|---|
 | `node "<P>/scripts/validate-storyline-doc.mjs" "<D>"` | 单进程校验文档头、层级结构与每页「主张 + 支撑」完整性 | 生成或改写 `storyline.md` 后、打开编辑器前及交接前 | 消费 JSON 回执的 `valid` / `errors` / `warnings`（退出码 `0` 方可继续） |
 | `node "<F>/scripts/source-index.mjs"` 与 `validate-source-index.mjs` | 登记并校验 `<Project>/.planners/source-index.json`（含 `provenance` 与 `blind_spots`） | 读完核心资料后及补充新来源时 | 确认退出码 `0`，将盲区对齐给用户 |
-| `planners-md`（`node "<W>/scripts/planners-md.mjs"`：`open` + `wait` / `surface` + `review_open` / `tasks` / `suggest`） | 在纯净 `.md` 上挂入实时审阅、监听 `cmdk` 与批注任务、推送内联建议 | `storyline.md` 校验通过后交付共创打磨 | 先用 `tasks --take` 读取任务与锚点，用 `suggest` 推送 `replace` 建议（不直接覆写原文），完成后 `--complete` |
+| `planners-note`（`node "<W>/scripts/planners-note.mjs"`：`open` + `wait` / `surface` + `review_open` / `tasks` / `suggest`） | 在纯净 `.md` 上挂入实时审阅、监听 `cmdk` 与批注任务、推送内联建议 | `storyline.md` 校验通过后交付共创打磨 | 先用 `tasks --take` 读取任务与锚点，用 `suggest` 推送 `replace` 建议（不直接覆写原文），完成后 `--complete` |
 | 协作 Skill（按需调用） | `sparkling`（卡点研讨）、`planners-method-wiki`（查分析框架）、`storytelling`（叙事递进）、`slide-copy`（单页主张与标题链）、`planners-fact-check`（局部口径核对） | 对应策略讨论、框架检索、文案撰写或数据口径变更时 | 把采纳的判断与 `lens_id` 沉淀到 `project-memory.md` |
 
 架构分工见 [职责与接口](references/architecture.md)。
@@ -50,8 +50,8 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 3. **撰写与校验 `storyline.md`**
    - 参照 [Storyline 模板](templates/storyline.md) 与 [Storyline 契约](contracts/storyline.md)，运用 `storytelling` 组织章节推进、用 `slide-copy` 锤炼每页 `主张：` 与 2–3 条支撑判断，页末以 `>` 引用块注明主要来源。生成后立即运行 `validate-storyline-doc.mjs`。
    - **完成判据**：`validate-storyline-doc.mjs` 返回 `valid: true`（退出码 `0`），每页均具备一句完整主张、有效支撑判断与主要出处。
-4. **交付 `Planners-md` 多轮共创打磨**
-   - 校验通过后按宿主环境打开 `planners-md`（DSH 侧栏走 `surface` + `review_open`；本地走 `open` + `wait`）。接到 `cmdk` 或 `notes` 任务时通过 `tasks --take` 读取上下文与锚点，调用 `suggest` 推送 `replace` / `flag` 内联建议（保持磁盘 `.md` 纯净，由用户在界面点选采纳后自动保存）并完结任务；外部改稿冲突建议交由用户在界面裁决。
+4. **交付 `Planners-note` 多轮共创打磨**
+   - 校验通过后按宿主环境打开 `planners-note`（DSH 侧栏走 `surface` + `review_open`；本地走 `open` + `wait`）。接到 `cmdk` 或 `notes` 任务时通过 `tasks --take` 读取上下文与锚点，调用 `suggest` 推送 `replace` / `flag` 内联建议（保持磁盘 `.md` 纯净，由用户在界面点选采纳后自动保存）并完结任务；外部改稿冲突建议交由用户在界面裁决。
    - **完成判据**：最新修改已通过 `validate-storyline-doc.mjs`，`tasks` 无 `pending` / `claimed` 任务；自动保存仅保存编辑态，确认继续下游以用户明确指令为准。
 5. **交接下游 `planners-bypage`**
    - 用户明确确认主线定稿或指示进入逐页展开时，将 `<Project>/.planners/` 下的 `storyline.md`、`project-memory.md` 与 `source-index.json` 原样交给 `planners-bypage`。
