@@ -87,13 +87,13 @@ npx skills add https://github.com/thePlannerIvan/slide-copy --skill slide-copy -
 
 - `storyline.md`：唯一提案主线工作稿（`planners-doc/2` 契约，见 [contracts/storyline.md](contracts/storyline.md)）
 - `project-memory.md`：收敛判断、取舍边界与可选本地方法库引用记录
-- `source-index.json`：轻量来源台账（`source-index/2.1.0`，由 `planners-fact-check` 写入与校验）
+- `source-index.json`：轻量来源台账（`source-index/2.1.0`，含 `verified_analysis` 继承，由 `planners-fact-check` 的 `scripts/fact-check.mjs ledger` 写入与校验）
 
-*(说明：若工作环境装有本地可选方法库 `planners-method-wiki`，会在讨论阶段按需检索分析框架；未安装时自动跳过，不阻断任何主线流程。)*
+*(说明：若工作环境装有可选开源方法引擎 [`planners-methods`](https://github.com/thePlannerIvan/planners-methods) 且已绑定知识包，会在讨论阶段通过 `scripts/methods.mjs query --optional` 按需检索工作方法与误用红线；未安装或未绑定时自动跳过，不阻断任何主线流程。)*
 
 ### CLI 与依赖解析
 
-- 模块解析器 `scripts/lib/planners-modules.mjs` 按顺序解析 `planners-note`、`planners-review-core` 与 `planners-fact-check`（优先 `$PLANNERS_MODULES_HOME/<name>` → 兄弟目录 → `$PLANNERS_MODULES_INSTALL_DIR` / `~/.planners-modules/<name>`；仅解析，不自动克隆）。
+- 模块解析器 `scripts/lib/planners-modules.mjs` 按顺序只读解析 `planners-note`、`planners-review-core` 与 `planners-fact-check`（`$PLANNERS_MODULES_HOME/<name>` → 祖先/分类目录 → `$PLANNERS_MODULES_INSTALL_DIR` / `~/.planners-modules/<name>` → `~/.agents|~/.codex|~/.claude|~/.gemini/config/skills/<name>`；不自动克隆）。
 
 ```bash
 # 检查依赖模组是否就位
@@ -141,6 +141,7 @@ npm run test:storyline
 - [Planners Board](https://github.com/thePlannerIvan/planners-board) —— SVG / PPTX 制作与看图返修工作台
 - [Planners Note](https://github.com/thePlannerIvan/planners-note) —— 纯净无锚点 Markdown 协作编辑器
 - [Planners Fact Check](https://github.com/thePlannerIvan/planners-fact-check) —— 来源台账与独立事实核查底座
+- [Planners Methods](https://github.com/thePlannerIvan/planners-methods) —— 开源工作方法 Wiki 引擎与便携知识包（可选增强）
 - [Sparkling](https://github.com/thePlannerIvan/sparkling) · [Storytelling](https://github.com/thePlannerIvan/storytelling) · [Slide Copy](https://github.com/thePlannerIvan/slide-copy)
 
 ## English Summary

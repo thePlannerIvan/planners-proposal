@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { assert, pass } from '../lib/assert.mjs';
-import { moduleScript } from '../../scripts/lib/planners-modules.mjs';
+import { moduleScript, resolveModule } from '../../scripts/lib/planners-modules.mjs';
 
 const localEditor = process.env.PLANNERS_NOTE_HOME;
 if (localEditor) {
@@ -170,6 +170,9 @@ for (const needle of [
   'validate-storyline-doc.mjs',
   'planners-note.mjs',
   'planners-note',
+  'planners-methods',
+  'methods.mjs query',
+  'concept_id',
   'surface',
   'wait',
   'tasks',
@@ -192,8 +195,86 @@ for (const legacy of [
   'doc-workbench.mjs',
   'export --clean',
   '不造新解析器',
+  'planners-method-wiki',
+  'query-wiki.mjs',
+  'lens_id',
 ]) {
   assert(!skill.includes(legacy), `SKILL 不得残留退役/历史内容：${legacy}`);
 }
 
-pass('Storyline 文档：单进程校验（含双缺失与 --help）、模板/样例、工作台闭环与 SKILL 退役清扫全过');
+const commercial = readFileSync(resolve(root, 'COMMERCIAL.md'), 'utf8');
+assert(!commercial.includes('Method Wiki'), 'COMMERCIAL.md 不得残留旧称 Method Wiki');
+assert(commercial.includes('Planners Methods'), 'COMMERCIAL.md 应指向 Planners Methods');
+
+// 7. planners-methods 双分支验证：已安装时解析并验证 query --applies-to proposal --optional；未安装时隔离验证优雅跳过
+let hasMethods = false;
+try {
+  resolveModule('planners-methods');
+  hasMethods = true;
+} catch {
+  // planners-methods 是可选增强，未安装时跳过不阻断
+}
+if (hasMethods) {
+  const methodsRoot = resolveModule('planners-methods');
+  const methodsCli = moduleScript('planners-methods', 'scripts/methods.mjs');
+  assert(existsSync(methodsCli), 'planners-methods 单入口 CLI 可解析');
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.PLANNERS_METHODS_DIR;
+  delete cleanEnv.PLANNERS_METHODS_CONFIG;
+  const optUnconfigured = spawnSync(process.execPath, [
+    methodsCli,
+    'query', '定位', '--applies-to', 'proposal', '--optional',
+    '--config-path', join(tmpdir(), `planners-proposal-unconfigured-${process.pid}.json`),
+  ], { encoding: 'utf8', env: cleanEnv });
+  assert(optUnconfigured.status === 0, `未配置知识包时 query --optional 应退出 0：${optUnconfigured.stderr}`);
+  const uncfgJson = JSON.parse(optUnconfigured.stdout);
+  assert(uncfgJson.ok === true && uncfgJson.configured === false && Array.isArray(uncfgJson.results) && uncfgJson.results.length === 0,
+    'planners-methods query --applies-to proposal --optional 未配置时必须优雅返回空结果集');
+
+  const starterBundle = join(methodsRoot, 'examples', 'starter-bundle');
+  if (existsSync(starterBundle)) {
+    const optConfigured = spawnSync(process.execPath, [
+      methodsCli,
+      'query', '品类升级', '--applies-to', 'proposal', '--optional',
+      '--wiki-dir', starterBundle,
+    ], { encoding: 'utf8', env: cleanEnv });
+    assert(optConfigured.status === 0, `已配置知识包时 query --optional 应退出 0：${optConfigured.stderr}`);
+    const cfgJson = JSON.parse(optConfigured.stdout);
+    assert(cfgJson.ok === true && cfgJson.configured === true && cfgJson.results.length >= 1,
+      '已配置知识包时 query --applies-to proposal --optional 应返回匹配活页');
+  }
+}
+
+const absentDir = realpathSync(mkdtempSync(join(tmpdir(), 'proposal-methods-absent-')));
+try {
+  const isolatedModulesHome = join(absentDir, 'modules-home');
+  const isolatedInstallDir = join(absentDir, 'empty-install');
+  const isolatedHome = join(absentDir, 'empty-home');
+  mkdirSync(isolatedInstallDir, { recursive: true });
+  mkdirSync(isolatedHome, { recursive: true });
+  for (const reqMod of ['planners-note', 'planners-fact-check', 'planners-review-core']) {
+    mkdirSync(join(isolatedModulesHome, reqMod), { recursive: true });
+    writeFileSync(join(isolatedModulesHome, reqMod, 'SKILL.md'), `# ${reqMod}\n`);
+  }
+  const isolatedAdapter = join(absentDir, 'skill', 'scripts', 'lib', 'planners-modules.mjs');
+  mkdirSync(join(absentDir, 'skill', 'scripts', 'lib'), { recursive: true });
+  copyFileSync(resolve(root, 'scripts/lib/planners-modules.mjs'), isolatedAdapter);
+  const absentCheck = spawnSync(process.execPath, [isolatedAdapter, '--check'], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      HOME: isolatedHome,
+      USERPROFILE: isolatedHome,
+      PLANNERS_MODULES_HOME: isolatedModulesHome,
+      PLANNERS_MODULES_INSTALL_DIR: isolatedInstallDir,
+    },
+  });
+  assert(absentCheck.status === 0,
+    `缺少可选 planners-methods 时 --check 必须优雅跳过并退出 0，实际 ${absentCheck.status}\n${absentCheck.stdout}\n${absentCheck.stderr}`);
+  assert(absentCheck.stdout.includes('planners-methods（可选增强，未安装；按需跳过）'),
+    `未安装分支应显式报告跳过 planners-methods，实际输出：\n${absentCheck.stdout}`);
+} finally {
+  rmSync(absentDir, { recursive: true, force: true });
+}
+
+pass('Storyline 文档：单进程校验（含双缺失与 --help）、模板/样例、工作台闭环、planners-methods 双分支与 SKILL 退役清扫全过');

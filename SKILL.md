@@ -12,8 +12,8 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 - **目标（Objective）**：消化 Brief 与多源调研材料，经人机多轮策略共创与实时审阅打磨，收敛为逻辑递进、每页一句完整主张且主要判断标明出处的 `<Project>/.planners/storyline.md`，并在用户确认后交接下游展开逐页正文。
 - **可观察判据（Key Results）**：
   - `<Project>/.planners/storyline.md`：按 [Storyline 契约](contracts/storyline.md) 组织 `#` 章节、`##` 页、首段 `主张：`、2–3 条列表支撑及页末 `>` 出处，运行 `validate-storyline-doc.mjs` 返回 `valid: true`（退出码 `0`）。
-  - `<Project>/.planners/project-memory.md`：完整记录已确认判断、取舍边界与采用的 Method Wiki `lens_id`。
-  - `<Project>/.planners/source-index.json`：登记主要来源、`provenance`（`primary` / `secondary` / `press` / `summary`，其中 `summary` 仅作线索、以一手或二手来源定论）与未读盲区 `blind_spots`，通过 `planners-fact-check` 校验。
+  - `<Project>/.planners/project-memory.md`：完整记录已确认判断、取舍边界与采纳的 `planners-methods` 方法标识（`concept_id`）。
+  - `<Project>/.planners/source-index.json`：登记主要来源、`provenance`（`primary` / `secondary` / `press` / `summary`，`summary` 仅作检索线索，以一手或二手来源定论）、分离的 `read_scope` / `gap_scope` 未读盲区与分析箱 `verified_analysis` 继承项，运行 `fact-check.mjs ledger validate --strict-files` 退出码为 `0`。
   - **交付边界**：本阶段聚焦策略判断与单页主张链；逐页完整可见正文与全面独立事实审计由 `planners-bypage` 承接。
 
 ## 工具（Tools）
@@ -23,9 +23,9 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 | 工具 | 用途与输入 | 调用时机（Seam） | 结果消费 |
 |---|---|---|---|
 | `node "<P>/scripts/validate-storyline-doc.mjs" "<D>"` | 单进程校验文档头、层级结构与每页「主张 + 支撑」完整性 | 生成或改写 `storyline.md` 后、打开编辑器前及交接前 | 消费 JSON 回执的 `valid` / `errors` / `warnings`（退出码 `0` 方可继续） |
-| `node "<F>/scripts/source-index.mjs"` 与 `validate-source-index.mjs` | 登记并校验 `<Project>/.planners/source-index.json`（含 `provenance` 与 `blind_spots`） | 读完核心资料后及补充新来源时 | 确认退出码 `0`，将盲区对齐给用户 |
+| `node "<F>/scripts/fact-check.mjs" ledger <init\|register\|register-batch\|blind-spot\|import-analysis\|stamp\|validate>` | 登记校验 `<Project>/.planners/source-index.json`（含 `provenance`、`read_scope`/`gap_scope` 盲区与 `import-analysis` 导入分析箱 `verified_analysis`） | 读完核心资料、承接 `planners-quali-box`/`planners-quanti-box` 成果或补充新来源时 | 确认退出码 `0` 与 `index_sha256`，将全部盲区（含继承盲区）对齐给用户 |
 | `planners-note`（`node "<W>/scripts/planners-note.mjs"`：`open` + `wait` / `surface` + `review_open` / `tasks` / `suggest`） | 在纯净 `.md` 上挂入实时审阅、监听 `cmdk` 与批注任务、推送内联建议 | `storyline.md` 校验通过后交付共创打磨 | 先用 `tasks --take` 读取任务与锚点，用 `suggest` 推送 `replace` 建议（不直接覆写原文），完成后 `--complete` |
-| 协作 Skill（按需调用） | `sparkling`（卡点研讨）、`storytelling`（叙事递进）、`slide-copy`（单页主张与标题链）、`planners-fact-check`（局部口径核对）；可选增强：`planners-method-wiki`（若已安装则查分析框架，未安装时直接跳过不阻断） | 对应策略讨论、框架检索、文案撰写或数据口径变更时 | 把采纳的判断与 `lens_id` 沉淀到 `project-memory.md` |
+| 协作 Skill（按需调用） | `sparkling`（卡点研讨）、`storytelling`（叙事递进）、`slide-copy`（单页主张与标题链）、`planners-fact-check`（局部口径核对）；可选增强：`planners-methods`（若已安装则运行 `planners-methods/scripts/methods.mjs query --applies-to proposal --optional` 检索活方法与误用红线，未安装或未绑定知识包时直接跳过不阻断） | 对应策略讨论、框架检索、文案撰写或数据口径变更时 | 把采纳的判断与方法标识（`concept_id`）沉淀到 `project-memory.md` |
 
 架构分工见 [职责与接口](references/architecture.md)。
 
@@ -42,10 +42,10 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 ### 主线步骤
 
 1. **读懂资料与轻量建账**
-   - 读完项目 Brief 与核心调研材料，调用 `planners-fact-check` 的 `source-index.mjs` 生成或更新 `<Project>/.planners/source-index.json`，标清各来源 `provenance` 与 `blind_spots`，并运行 `validate-source-index.mjs`。
-   - **完成判据**：`source-index.json` 校验退出码为 `0`，且已向用户清晰对齐关键事实边界与资料盲区。
+   - 读完项目 Brief 与核心调研材料，调用 `node "<F>/scripts/fact-check.mjs" ledger`（`init` / `register` / `blind-spot` / `stamp`）生成或更新 `<Project>/.planners/source-index.json`，显式标注 `provenance` 与分离的 `--read-scope` / `--gap-scope`。承接 `planners-quali-box` 或 `planners-quanti-box` 成果时，调用 `fact-check.mjs ledger import-analysis` 挂载为 `verified_analysis` 来源，自动继承上游 `provenance` 上限与全部 `blind_spots`（保留原始盲区不缩减、不洗白等级），最后运行 `fact-check.mjs ledger validate --strict-files --stamp`。
+   - **完成判据**：`fact-check.mjs ledger validate --strict-files` 退出码为 `0`，且已向用户清晰对齐关键事实边界与资料盲区（含分析箱继承盲区）。
 2. **高摩擦研讨与记忆沉淀**
-   - 存在多竞争方向或认知卡点时，用 `sparkling` 拆解问题；若已安装可选增强 `planners-method-wiki`，可按需检索分析框架（未安装时直接推进、不阻断流程）；方向与依据已明确时直接巩固证明链。高管决策汇报保持结论先行。把已确认判断、取舍边界与 `lens_id` 写入 `<Project>/.planners/project-memory.md`。
+   - 存在多竞争方向或认知卡点时，用 `sparkling` 拆解问题；若已安装可选增强 `planners-methods`，可按需运行 `planners-methods/scripts/methods.mjs query --applies-to proposal --optional` 检索工作方法与误用红线（未安装或未绑定知识包时直接推进、不阻断流程）；方向与依据已明确时直接巩固证明链。高管决策汇报保持结论先行。把已确认判断、取舍边界与采纳的方法标识（`concept_id`）写入 `<Project>/.planners/project-memory.md`。
    - **完成判据**：核心方向、受众决策任务与限制边界均已落入 `project-memory.md` 并获用户认可。
 3. **撰写与校验 `storyline.md`**
    - 参照 [Storyline 模板](templates/storyline.md) 与 [Storyline 契约](contracts/storyline.md)，运用 `storytelling` 组织章节推进、用 `slide-copy` 锤炼每页 `主张：` 与 2–3 条支撑判断，页末以 `>` 引用块注明主要来源。生成后立即运行 `validate-storyline-doc.mjs`。
