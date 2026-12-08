@@ -4,7 +4,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D20-339933)](https://nodejs.org)
 [![Tests](https://github.com/thePlannerIvan/planners-proposal/actions/workflows/validate.yml/badge.svg)](https://github.com/thePlannerIvan/planners-proposal/actions/workflows/validate.yml)
 
-**拿着零散 Brief 和调研材料，先和 AI 碰撞出站得住脚的策略判断，再生成一份可在线拖拽调页序、直接改字与划词批注的提案主线工作台。**
+**拿着零散 Brief 和调研材料，先和 AI 碰撞出站得住脚的策略判断，再在实时协作编辑器里拖拽调页序、直接改字与划词批注打磨提案主线。**
 
 > 作者：阿祖不看 TVC（小红书同名）· [demyth.info](https://demyth.info) · [Lawyif@163.com](mailto:Lawyif@163.com)
 
@@ -33,7 +33,7 @@
 
 | 你的当下需求 | 用哪个 Skill | 分工 |
 | --- | --- | --- |
-| 有 Brief 和参考资料，要先讨论策略方向、排出能说服人的 PPT 主线结构 | **本 Skill (`planners-proposal`)** | 专注“策略判断 + 主线结构 + 可编辑主线工作台 + 轻量来源出处” |
+| 有 Brief 和参考资料，要先讨论策略方向、排出能说服人的 PPT 主线结构 | **本 Skill (`planners-proposal`)** | 专注“策略判断 + 主线结构 + 实时协作打磨 + 轻量来源出处” |
 | 已有确认的主线，或只需把资料写成适合做 PPT 的完整逐页正文与全面核查 | [`planners-bypage`](https://github.com/thePlannerIvan/planners-bypage) | 负责把每页主张扩写成逐页可见正文、配图并执行独立事实核查 |
 | 主线和逐页正文都定稿了，要做成可交付的商业信息图、SVG 画布或可编辑 PPTX | [`planners-board`](https://github.com/thePlannerIvan/planners-board) | 负责视觉编排、图表插槽与 PPTX / 矢量 PDF 导出 |
 | 只需要单点业务卡点的高强度头脑风暴，还不到排提案主线的阶段 | [`sparkling`](https://github.com/thePlannerIvan/sparkling) | 轻量高摩擦单点研讨（本 Skill 讨论阶段也会按需协同它） |
@@ -132,7 +132,7 @@ npm run test:storyline
 ## 品牌边界、开源协议与商业合作
 
 - **许可协议**：以 [AGPL-3.0-only](LICENSE) 发布，可商业使用；修改版或通过网络提供的服务须公开对应源码。
-- **署名边界**：过程文档与工作台保留来源识别，默认不得写入客户最终提案或 PPT；详见 [NOTICE](NOTICE) 与 [TRADEMARK.md](TRADEMARK.md)。
+- **署名边界**：过程文档与审阅界面保留来源识别，默认不得写入客户最终提案或 PPT；详见 [NOTICE](NOTICE) 与 [TRADEMARK.md](TRADEMARK.md)。
 - **商业支持**：企业提案体系搭建、战略共创工作坊或闭源授权，请联系 `Lawyif@163.com` 或访问 [demyth.info](https://demyth.info)，详见 [COMMERCIAL.md](COMMERCIAL.md)。
 
 ## 相关项目
@@ -146,4 +146,4 @@ npm run test:storyline
 
 ## English Summary
 
-Planners Proposal helps strategists turn scattered briefs and research into a coherent, evidence-grounded storyline before drafting full slides. It validates each slide's core claim and supporting logic, opens an anchor-free collaborative Markdown workbench for iterative refinement, and hands off cleanly to Planners Bypage.
+Planners Proposal helps strategists turn scattered briefs and research into a coherent, evidence-grounded storyline before drafting full slides. It validates each slide's core claim and supporting logic, opens an anchor-free collaborative Markdown editor for iterative refinement, and hands off cleanly to Planners Bypage.
