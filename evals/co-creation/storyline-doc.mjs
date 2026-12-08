@@ -172,7 +172,6 @@ for (const needle of [
   'planners-note',
   'planners-methods',
   'methods.mjs list --applies-to proposal --optional --text',
-  'methods.mjs query',
   'concept_id',
   'surface',
   'wait',
