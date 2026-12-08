@@ -89,7 +89,7 @@ npx skills add https://github.com/thePlannerIvan/slide-copy --skill slide-copy -
 - `project-memory.md`：收敛判断、取舍边界与可选本地方法库引用记录
 - `source-index.json`：轻量来源台账（`source-index/2.1.0`，含 `verified_analysis` 继承，由 `planners-fact-check` 的 `scripts/fact-check.mjs ledger` 写入与校验）
 
-*(说明：若工作环境装有可选开源方法引擎 [`planners-methods`](https://github.com/thePlannerIvan/planners-methods) 且已绑定知识包，会在讨论阶段通过 `scripts/methods.mjs query --optional` 按需检索工作方法与误用红线；未安装或未绑定时自动跳过，不阻断任何主线流程。)*
+*(说明：若工作环境装有可选开源方法引擎 [`planners-methods`](https://github.com/thePlannerIvan/planners-methods) 且已绑定知识包，会在主线收敛前优先通过 `planners-methods/scripts/methods.mjs list --applies-to proposal --optional --text` 通览目录挑页直读（必要时辅以 `query` 定向查词），带入工作方法与误用红线；未安装或未绑定时自动跳过，无硬门禁、不阻断任何主线流程。)*
 
 ### CLI 与依赖解析
 

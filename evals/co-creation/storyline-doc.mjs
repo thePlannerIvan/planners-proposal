@@ -171,6 +171,7 @@ for (const needle of [
   'planners-note.mjs',
   'planners-note',
   'planners-methods',
+  'methods.mjs list --applies-to proposal --optional --text',
   'methods.mjs query',
   'concept_id',
   'surface',
@@ -206,7 +207,7 @@ const commercial = readFileSync(resolve(root, 'COMMERCIAL.md'), 'utf8');
 assert(!commercial.includes('Method Wiki'), 'COMMERCIAL.md 不得残留旧称 Method Wiki');
 assert(commercial.includes('Planners Methods'), 'COMMERCIAL.md 应指向 Planners Methods');
 
-// 7. planners-methods 双分支验证：已安装时解析并验证 query --applies-to proposal --optional；未安装时隔离验证优雅跳过
+// 7. planners-methods 双分支验证：已安装时解析并验证 list/query --applies-to proposal --optional；未安装时隔离验证优雅跳过
 let hasMethods = false;
 try {
   resolveModule('planners-methods');
@@ -221,10 +222,22 @@ if (hasMethods) {
   const cleanEnv = { ...process.env };
   delete cleanEnv.PLANNERS_METHODS_DIR;
   delete cleanEnv.PLANNERS_METHODS_CONFIG;
+  const uncfgPath = join(tmpdir(), `planners-proposal-unconfigured-${process.pid}.json`);
+
+  const listUnconfigured = spawnSync(process.execPath, [
+    methodsCli,
+    'list', '--applies-to', 'proposal', '--optional',
+    '--config-path', uncfgPath,
+  ], { encoding: 'utf8', env: cleanEnv });
+  assert(listUnconfigured.status === 0, `未配置知识包时 list --optional 应退出 0：${listUnconfigured.stderr}`);
+  const uncfgListJson = JSON.parse(listUnconfigured.stdout);
+  assert(uncfgListJson.ok === true && uncfgListJson.configured === false && Array.isArray(uncfgListJson.items) && uncfgListJson.items.length === 0,
+    'planners-methods list --applies-to proposal --optional 未配置时必须优雅返回空目录');
+
   const optUnconfigured = spawnSync(process.execPath, [
     methodsCli,
     'query', '定位', '--applies-to', 'proposal', '--optional',
-    '--config-path', join(tmpdir(), `planners-proposal-unconfigured-${process.pid}.json`),
+    '--config-path', uncfgPath,
   ], { encoding: 'utf8', env: cleanEnv });
   assert(optUnconfigured.status === 0, `未配置知识包时 query --optional 应退出 0：${optUnconfigured.stderr}`);
   const uncfgJson = JSON.parse(optUnconfigured.stdout);
@@ -233,6 +246,16 @@ if (hasMethods) {
 
   const starterBundle = join(methodsRoot, 'examples', 'starter-bundle');
   if (existsSync(starterBundle)) {
+    const listConfigured = spawnSync(process.execPath, [
+      methodsCli,
+      'list', '--applies-to', 'proposal', '--optional',
+      '--wiki-dir', starterBundle,
+    ], { encoding: 'utf8', env: cleanEnv });
+    assert(listConfigured.status === 0, `已配置知识包时 list --optional 应退出 0：${listConfigured.stderr}`);
+    const cfgListJson = JSON.parse(listConfigured.stdout);
+    assert(cfgListJson.ok === true && cfgListJson.configured === true && cfgListJson.items.length >= 1,
+      '已配置知识包时 list --applies-to proposal --optional 应返回适用目录条目');
+
     const optConfigured = spawnSync(process.execPath, [
       methodsCli,
       'query', '品类升级', '--applies-to', 'proposal', '--optional',
