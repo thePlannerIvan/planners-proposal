@@ -13,8 +13,8 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 - **可观察判据（Key Results）**：
   - `<Project>/.planners/storyline.md`：按 [Storyline 契约](contracts/storyline.md) 组织 `#` 章节、`##` 页、首段 `主张：`、2–3 条列表支撑及页末 `>` 出处，运行 `validate-storyline-doc.mjs` 返回 `valid: true`（退出码 `0`）。
   - `<Project>/.planners/project-memory.md`：完整记录已确认判断、取舍边界与采纳的 `planners-methods` 方法标识（`concept_id`）。
-  - `<Project>/.planners/source-index.json`：登记主要来源、`provenance`（`primary` / `secondary` / `press` / `summary`，`summary` 仅作检索线索，以一手或二手来源定论）、分离的 `read_scope` / `gap_scope` 未读盲区与分析箱 `verified_analysis` 继承项，运行 `fact-check.mjs ledger validate --strict-files` 退出码为 `0`。
-  - **交付边界**：本阶段聚焦策略判断与单页主张链；逐页完整可见正文与全面独立事实审计由 `planners-bypage` 承接。
+  - `<Project>/.planners/source-index.json`：来源台账（Source Index），登记主要来源、来源等级 `provenance`（`primary` / `secondary` / `press` / `summary`，`summary` 仅作检索线索，以一手或二手来源定论）、分离的已读范围 `read_scope` / 未读缺口 `gap_scope` 盲区与分析箱可继承的分析结果（`verified_analysis`），运行 `fact-check.mjs ledger validate --strict-files` 退出码为 `0`。
+  - **交付边界**：本阶段聚焦策略判断与单页主张链；逐页完整可见正文与全面独立事实核查由 `planners-bypage` 承接。
 
 ## 工具（Tools）
 
@@ -24,15 +24,15 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
 |---|---|---|---|
 | `node "<P>/scripts/validate-storyline-doc.mjs" "<D>"` | 单进程校验文档头、层级结构与每页「主张 + 支撑」完整性 | 生成或改写 `storyline.md` 后、打开编辑器前及交接前 | 消费 JSON 回执的 `valid` / `errors` / `warnings`（退出码 `0` 方可继续） |
 | `node "<F>/scripts/fact-check.mjs" ledger <init\|register\|register-batch\|blind-spot\|import-analysis\|stamp\|validate>` | 登记校验 `<Project>/.planners/source-index.json`（含 `provenance`、`read_scope`/`gap_scope` 盲区与 `import-analysis` 导入分析箱 `verified_analysis`） | 读完核心资料、承接 `planners-quali-box`/`planners-quanti-box` 成果或补充新来源时 | 确认退出码 `0` 与 `index_sha256`，将全部盲区（含继承盲区）对齐给用户 |
-| `planners-note`（`node "<W>/scripts/planners-note.mjs"`：`open` + `wait` / `surface` + `review_open` / `tasks` / `suggest`） | 在纯净 `.md` 上挂入实时审阅、监听 `cmdk` 与批注任务、推送内联建议 | `storyline.md` 校验通过后交付共创打磨 | 先用 `tasks --take` 读取任务与锚点，用 `suggest` 推送 `replace` 建议（不直接覆写原文），完成后 `--complete` |
-| `planners-methods`（可选增强，无硬门禁） | 跑 `planners-methods/scripts/methods.mjs list --applies-to proposal --optional --text` 扫目录（需要查冷门词时再补跑 `query`）；未安装或未绑定时自动跳过 | 收敛策略方向与起草 `storyline.md` 前 | 按领域和摘要挑 3–5 篇读全文，把避坑红线带入研讨，采纳的 `concept_id` 记入 `project-memory.md` |
+| `planners-note`（`node "<W>/scripts/planners-note.mjs"`：`open` + `wait` / `surface` + `review_open` / `tasks` / `suggest`） | 在纯净文档上挂入实时审阅、监听 `cmdk` 与批注任务、推送内联建议 | `storyline.md` 校验通过后交付共创打磨 | 先用 `tasks --take` 读取任务与锚点，用 `suggest` 推送 `replace` 建议（不直接覆写原文），完成后 `--complete` |
+| `planners-methods`（可选增强，不设门禁） | 优先用 `list` 扫目录挑读方法页（查特定词时补跑 `query`）；未安装或未绑定时自动跳过 | 收敛策略方向与起草 `storyline.md` 前 | 按领域和摘要挑 3–5 篇读全文，把避坑红线带入研讨，采纳的 `concept_id` 记入 `project-memory.md` |
 | 协作 Skill（按需调用） | `sparkling`（卡点研讨）、`storytelling`（叙事递进）、`slide-copy`（单页主张与标题链）、`planners-fact-check`（局部口径核对） | 对应策略讨论、文案撰写或数据口径变更时 | 把采纳的判断与取舍边界沉淀到 `project-memory.md` |
 
 架构分工见 [职责与接口](references/architecture.md)。
 
 ## 执行路线（Playbook）
 
-### 中途重入（Mid-stream resumption）
+### 中途重入
 
 开始前先检查 `<Project>/.planners/` 已有产物，直接从当前所在步骤续接，沿用已有确认结论：
 - 有 Brief / 资料、尚无 `source-index.json` → 从步骤 1 起步；
@@ -46,14 +46,14 @@ description: 共创商业提案策略主线（Storyline），或继续打磨并�
    - 读完项目 Brief 与核心调研材料，调用 `node "<F>/scripts/fact-check.mjs" ledger`（`init` / `register` / `blind-spot` / `stamp`）生成或更新 `<Project>/.planners/source-index.json`，显式标注 `provenance` 与分离的 `--read-scope` / `--gap-scope`。承接 `planners-quali-box` 或 `planners-quanti-box` 成果时，调用 `fact-check.mjs ledger import-analysis` 挂载为 `verified_analysis` 来源，自动继承上游 `provenance` 上限与全部 `blind_spots`（保留原始盲区不缩减、不洗白等级），最后运行 `fact-check.mjs ledger validate --strict-files --stamp`。
    - **完成判据**：`fact-check.mjs ledger validate --strict-files` 退出码为 `0`，且已向用户清晰对齐关键事实边界与资料盲区（含分析箱继承盲区）。
 2. **高摩擦研讨与记忆沉淀**
-   - **先查方法库（强提醒，无硬门禁）**：收敛主线前，先跑 `planners-methods/scripts/methods.mjs list --applies-to proposal --optional --text` 扫一眼方法目录，按领域和摘要挑 **3–5 篇**相关页面读全文，把避坑红线带入研讨（未安装或未绑定时自动跳过，不卡流程；方法页只启发思路，不替代当次项目一手事实）。
+   - **先查方法库（强提醒，不设门禁）**：收敛主线前，先跑 `planners-methods/scripts/methods.mjs list --applies-to proposal --optional --text` 扫一眼方法目录，按领域和摘要挑 **3–5 篇**相关页面读全文，把避坑红线带入研讨（未安装或未绑定时自动跳过，不卡流程；方法页只启发思路，不替代当次项目一手事实）。
    - 存在多竞争方向或认知卡点时，用 `sparkling` 拆解问题；方向与依据已明确时直接巩固证明链。高管决策汇报保持结论先行。把已确认判断、取舍边界与采纳的方法标识（`concept_id`）写入 `<Project>/.planners/project-memory.md`。
    - **完成判据**：核心方向、受众决策任务与限制边界均已落入 `project-memory.md` 并获用户认可。
 3. **撰写与校验 `storyline.md`**
    - 参照 [Storyline 模板](templates/storyline.md) 与 [Storyline 契约](contracts/storyline.md)，运用 `storytelling` 组织章节推进、用 `slide-copy` 锤炼每页 `主张：` 与 2–3 条支撑判断，页末以 `>` 引用块注明主要来源。生成后立即运行 `validate-storyline-doc.mjs`。
    - **完成判据**：`validate-storyline-doc.mjs` 返回 `valid: true`（退出码 `0`），每页均具备一句完整主张、有效支撑判断与主要出处。
 4. **交付 `Planners-note` 多轮共创打磨**
-   - 校验通过后按宿主环境打开 `planners-note`（DSH 侧栏走 `surface` + `review_open`；本地走 `open` + `wait`）。接到 `cmdk` 或 `notes` 任务时通过 `tasks --take` 读取上下文与锚点，调用 `suggest` 推送 `replace` / `flag` 内联建议（保持磁盘 `.md` 纯净，由用户在界面点选采纳后自动保存）并完结任务；外部改稿冲突建议交由用户在界面裁决。
+   - 校验通过后按宿主环境打开 `planners-note`（DSH 侧栏走 `surface` + `review_open`；本地走 `open` + `wait`）。接到 `cmdk` 或 `notes` 任务时通过 `tasks --take` 读取上下文与锚点，调用 `suggest` 推送 `replace` / `flag` 内联建议（保持磁盘纯净文档无锚点，由用户在界面点选采纳后自动保存）并完结任务；外部改稿冲突建议交由用户在界面裁决。
    - **完成判据**：最新修改已通过 `validate-storyline-doc.mjs`，`tasks` 无 `pending` / `claimed` 任务；自动保存仅保存编辑态，确认继续下游以用户明确指令为准。
 5. **交接下游 `planners-bypage`**
    - 用户明确确认主线定稿或指示进入逐页展开时，将 `<Project>/.planners/` 下的 `storyline.md`、`project-memory.md` 与 `source-index.json` 原样交给 `planners-bypage`。

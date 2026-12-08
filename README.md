@@ -34,7 +34,7 @@
 | 你的当下需求 | 用哪个 Skill | 分工 |
 | --- | --- | --- |
 | 有 Brief 和参考资料，要先讨论策略方向、排出能说服人的 PPT 主线结构 | **本 Skill (`planners-proposal`)** | 专注“策略判断 + 主线结构 + 可编辑主线工作台 + 轻量来源出处” |
-| 已有确认的主线，或只需把资料写成适合做 PPT 的完整逐页正文与全面核查 | [`planners-bypage`](https://github.com/thePlannerIvan/planners-bypage) | 负责把每页主张扩写成逐页可见正文、配图并执行独立事实审计 |
+| 已有确认的主线，或只需把资料写成适合做 PPT 的完整逐页正文与全面核查 | [`planners-bypage`](https://github.com/thePlannerIvan/planners-bypage) | 负责把每页主张扩写成逐页可见正文、配图并执行独立事实核查 |
 | 主线和逐页正文都定稿了，要做成可交付的商业信息图、SVG 画布或可编辑 PPTX | [`planners-board`](https://github.com/thePlannerIvan/planners-board) | 负责视觉编排、图表插槽与 PPTX / 矢量 PDF 导出 |
 | 只需要单点业务卡点的高强度头脑风暴，还不到排提案主线的阶段 | [`sparkling`](https://github.com/thePlannerIvan/sparkling) | 轻量高摩擦单点研讨（本 Skill 讨论阶段也会按需协同它） |
 
@@ -85,11 +85,11 @@ npx skills add https://github.com/thePlannerIvan/slide-copy --skill slide-copy -
 
 ### 活动工作区产物（`<Project>/.planners/`）
 
-- `storyline.md`：唯一提案主线工作稿（`planners-doc/2` 契约，见 [contracts/storyline.md](contracts/storyline.md)）
+- `storyline.md`：唯一提案主线纯净文档（`planners-doc/2` 契约，见 [contracts/storyline.md](contracts/storyline.md)）
 - `project-memory.md`：收敛判断、取舍边界与可选本地方法库引用记录
-- `source-index.json`：轻量来源台账（`source-index/2.1.0`，含 `verified_analysis` 继承，由 `planners-fact-check` 的 `scripts/fact-check.mjs ledger` 写入与校验）
+- `source-index.json`：轻量来源台账（Source Index，`source-index/2.1.0`，含可继承的分析结果 `verified_analysis`，由 `planners-fact-check` 的 `scripts/fact-check.mjs ledger` 写入与校验）
 
-*(说明：若工作环境装有可选开源方法引擎 [`planners-methods`](https://github.com/thePlannerIvan/planners-methods) 且已绑定知识包，会在主线收敛前优先通过 `planners-methods/scripts/methods.mjs list --applies-to proposal --optional --text` 通览目录挑页直读（必要时辅以 `query` 定向查词），带入工作方法与误用红线；未安装或未绑定时自动跳过，无硬门禁、不阻断任何主线流程。)*
+*(说明：若工作环境装有可选开源方法引擎 [`planners-methods`](https://github.com/thePlannerIvan/planners-methods) 且已绑定知识包，主线收敛前会优先按目录挑读相关方法页并带入避坑红线；未安装或未绑定时自动跳过，不设门禁、不阻断任何主线流程。)*
 
 ### CLI 与依赖解析
 
