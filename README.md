@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://demyth.info/skills/#planners-proposal" title="点击观看 1080p 有声完整产品演示">
-    <img src="https://demyth.info/skills/media/planners-proposal-preview-v1.webp" alt="Planners Proposal 产品交互演示：与 AI 聊透，定好每一页" width="100%" />
+    <img src="https://demyth.info/skills/media/planners-proposal-preview-v1.webp?v=2" alt="Planners Proposal 产品交互演示：与 AI 聊透，定好每一页" width="100%" />
   </a>
 </p>
 
